@@ -1,3 +1,3 @@
 # Lista de precios Einhell – presupuestos para ferreterías
 
-Página publicada: https://genuabruno.github.io/EinhellBruno/
+Página publicada: https://einhell-reventa.github.io/
