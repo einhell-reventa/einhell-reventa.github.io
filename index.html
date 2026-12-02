@@ -94,6 +94,18 @@ form textarea{height:70px;padding:8px 10px;resize:vertical}
 .tier i{position:absolute;left:0;bottom:0;height:4px;background:var(--ok)}
 .tier.esp{background:light-dark(#fff6e0,#2d2410);border-color:#ffb400}.tier.esp b{color:light-dark(#8a5a00,#ffc94d);display:block}
 .dsc span{color:var(--ok);font-weight:600}
+
+.brand{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.bt{display:flex;justify-content:space-between;align-items:center}
+.brand h2{margin:0;font-size:24px;line-height:1.1}
+.bx{border:0;background:transparent;font-size:24px;width:44px;height:44px;color:var(--mut)}
+.brand ul{margin:6px 0 10px;padding-left:18px;font-size:15px}.brand li{margin:3px 0}
+.bl{display:flex;gap:8px;flex-wrap:wrap}
+.bl a{flex:1 1 200px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:600;text-decoration:none;border:1.5px solid var(--line);color:var(--ink)}
+.bl a:first-child{background:var(--red);color:#fff;border-color:var(--red)}
+.brand.mini ul,.brand.mini .bl{display:none}.brand.mini{padding:6px 18px;cursor:pointer}.brand.mini h2{font-size:18px}.brand.mini .bx{transform:rotate(45deg)}
+.obs summary{cursor:pointer;color:var(--mut);font-size:14px;padding:6px 0;min-height:32px}
+.obs textarea{width:100%;margin-top:4px}
 @media(max-width:900px){
  main{grid-template-columns:minmax(0,1fr)}
  .tk{position:fixed;inset:auto 0 0 0;top:auto;max-height:88vh;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .25s;z-index:20;box-shadow:0 -8px 30px #0004}
@@ -125,6 +137,18 @@ form textarea{height:70px;padding:8px 10px;resize:vertical}
 </header>
 <main>
  <section>
+  <div class="brand" id="brand">
+   <div class="bt"><h2>¿Conocés Einhell?</h2><button class="bx" id="bx" aria-label="Ocultar">×</button></div>
+   <ul>
+    <li><b>Marca alemana</b> fundada en 1964, presente en más de 100 países.</li>
+    <li><b>En Argentina desde 2011</b>, con 2 años de garantía y service oficial con repuestos.</li>
+    <li><b>Power X-Change:</b> una sola batería de 18 V para más de 350 herramientas. El cliente que compra una, vuelve por otra.</li>
+   </ul>
+   <div class="bl">
+    <a href="https://www.einhell.com.ar/" target="_blank" rel="noopener">Ver la web de Einhell</a>
+    <a href="https://www.instagram.com/einhell_argentina/" target="_blank" rel="noopener">Instagram @einhell_argentina</a>
+   </div>
+  </div>
   <div class="cond">
    <h2>Cuanto más pedís, más ganás</h2>
    <div class="esc" id="esc"></div>
@@ -140,10 +164,8 @@ form textarea{height:70px;padding:8px 10px;resize:vertical}
    <div id="rows"></div>
    <div class="tot" id="tot"></div>
    <form id="f">
-    <label>Ferretería / Razón social<input id="fn" required autocomplete="organization"></label>
-    <div class="two"><label>CUIT<input id="fc" inputmode="numeric"></label><label>Localidad<input id="fl"></label></div>
-    <div class="two"><label>Contacto<input id="fp" autocomplete="name"></label><label>Teléfono<input id="ft" inputmode="tel" autocomplete="tel"></label></div>
-    <label>Observaciones<textarea id="fo" placeholder="Forma de pago, entrega, etc."></textarea></label>
+    <div class="two"><label>Nombre de la ferretería *<input id="fn" required autocomplete="organization" placeholder="Ej: Ferretería San Martín"></label><label>Localidad<input id="fl" placeholder="Opcional"></label></div>
+    <details class="obs" id="obs"><summary>Agregar un comentario</summary><textarea id="fo" placeholder="Opcional: forma de pago, entrega, consultas…"></textarea></details>
     <div class="send">
      <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
      <a class="ml" id="ml" href="#">Enviar por mail</a>
@@ -250,6 +272,10 @@ function renderTk(){
  $('#fab').hidden=!k.L.length;$('#fabn').textContent=`Ver presupuesto · ${k.u} u.`;$('#fabt').textContent=fmt(k.tot);
  links();
 }
+{let m=false;try{m=localStorage.getItem('einhell_brand')==='mini'}catch(e){}
+ const b=$('#brand');b.classList.toggle('mini',m);
+ $('#bx').addEventListener('click',e=>{e.stopPropagation();const v=!b.classList.contains('mini');b.classList.toggle('mini',v);try{localStorage.setItem('einhell_brand',v?'mini':'')}catch(e){}});
+ b.addEventListener('click',e=>{if(b.classList.contains('mini')&&!e.target.closest('a')){b.classList.remove('mini');try{localStorage.setItem('einhell_brand','')}catch(e){}}});}
 function markTier(k){document.querySelectorAll('#esc>div').forEach((e,i)=>e.classList.toggle('on',k.L.length>0&&(k.esp?i===TR.length:TR[i]&&TR[i].d===k.d)))}
 $('#esc').innerHTML=TR.map((t,i)=>`<div><b>${t.d}%</b><span>${i?'De '+fmt(TR[i-1].hasta+1)+' a '+fmt(t.hasta):'Hasta '+fmt(t.hasta)}</span></div>`).join('')+`<div><b>Extra</b><span>Más de ${fmt(TOP.hasta)}: presupuesto especial</span></div>`;
 function texto(){
@@ -274,7 +300,8 @@ function links(){
 }
 let GMWEB='';
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const flds=['fn','fc','fl','fp','ft','fo'];
+const flds=['fn','fl','fo'];
+if(cli.fo)$('#obs').open=true;
 flds.forEach(i=>{const el=$('#'+i);el.value=cli[i]||'';el.addEventListener('input',()=>{cli[i]=el.value;save();links()})});
 const check=e=>{const k=calc();if(!k.L.length){e.preventDefault();$('#msg').textContent='Agregá al menos un producto.';return}if(!cli.fn){e.preventDefault();$('#msg').textContent='Completá el nombre de la ferretería.';$('#fn').focus();return}$('#msg').textContent='Se abrió la app para enviar. Revisá y tocá enviar. Si no se abrió, usá «Copiar presupuesto» y mandalo a '+CFG.email+'.'};
 $('#wa').addEventListener('click',check);$('#ml').addEventListener('click',check);$('#gm').addEventListener('click',e=>{check(e);if(e.defaultPrevented||!IOS)return;
